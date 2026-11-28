@@ -49,7 +49,7 @@ export default function Projects({ show, handelClose, buttons: { handelNext, han
                 justifyContent: 'center',
                 gap: '1em'
             }}>
-                <button onClick={handelBack} className="page-button">Back (Skills)</button>
+                <button onClick={handelBack} className="page-button">Back (Experience)</button>
                 <button onClick={handelNext} className="page-button">Next (Education)</button>
             </div>
         </CustomWindow>

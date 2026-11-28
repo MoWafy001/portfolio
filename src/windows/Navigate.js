@@ -1,7 +1,7 @@
 import CustomWindow from "../sub/CustomWindow";
 
 export default function Navigate({ show, handelClose, buttons: {
-    info, links, skills, projects, education
+    info, links, skills, experience, projects, education
 } }) {
 
     const calcSize = () => {
@@ -31,6 +31,7 @@ export default function Navigate({ show, handelClose, buttons: {
                     <li onClick={info} className="page-button">Info</li>
                     <li onClick={links} className="page-button">Links/Contacts</li>
                     <li onClick={skills} className="page-button">Skills</li>
+                    <li onClick={experience} className="page-button">Experience</li>
                     <li onClick={projects} className="page-button">Projects</li>
                     <li onClick={education} className="page-button">Education</li>
                 </ul>

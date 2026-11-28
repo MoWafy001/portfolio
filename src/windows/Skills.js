@@ -38,7 +38,7 @@ export default function Skills({ show, handelClose, buttons: { handelNext, hande
                 gap: '1em'
             }}>
                 <button onClick={handelBack} className="page-button">Back (Links)</button>
-                <button onClick={handelNext} className="page-button">Next (Projects)</button>
+                <button onClick={handelNext} className="page-button">Next (Experience)</button>
             </div>
         </CustomWindow>
     )

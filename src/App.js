@@ -1,11 +1,11 @@
 import { useState } from 'react'
 
-
 import Welcome from "./windows/Welcome";
 import Info from './windows/Info';
 import Navigate from './windows/Navigate';
 import Links from './windows/Links';
 import Skills from './windows/Skills';
+import Experience from './windows/Experience';
 import Projects from './windows/Projects';
 import Education from './windows/Education';
 
@@ -46,9 +46,9 @@ function App() {
           info: updateWindows({ info: true }),
           links: updateWindows({ links: true }),
           skills: updateWindows({ skills: true }),
+          experience: updateWindows({ experience: true }),
           projects: updateWindows({ projects: true }),
           education: updateWindows({ education: true }),
-          experience: updateWindows({ experience: true }),
         }} />
 
       <Links show={windows.links}
@@ -61,15 +61,22 @@ function App() {
       <Skills show={windows.skills}
         handelClose={updateWindows({ skills: false })}
         buttons={{
-          handelNext: updateWindows({ skills: false, projects: true }),
+          handelNext: updateWindows({ skills: false, experience: true }),
           handelBack: updateWindows({ skills: false, links: true })
+        }} />
+
+      <Experience show={windows.experience}
+        handelClose={updateWindows({ experience: false })}
+        buttons={{
+          handelNext: updateWindows({ experience: false, projects: true }),
+          handelBack: updateWindows({ experience: false, skills: true })
         }} />
 
       <Projects show={windows.projects}
         handelClose={updateWindows({ projects: false })}
         buttons={{
           handelNext: updateWindows({ projects: false, education: true }),
-          handelBack: updateWindows({ projects: false, skills: true })
+          handelBack: updateWindows({ projects: false, experience: true })
         }} />
 
       <Education show={windows.education}
@@ -84,14 +91,3 @@ function App() {
 }
 
 export default App;
-
-/*
-  Windows:
-    - Welcome #
-    - Info #
-    - Skills
-    - Education
-    - Certificates
-    - Projects
-    - Links
-*/

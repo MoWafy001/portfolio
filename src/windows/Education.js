@@ -1,5 +1,5 @@
 import CustomWindow from "../sub/CustomWindow";
-import { CERTIFICATES } from "../const";
+import { EDUCATION, CERTIFICATES } from "../const";
 
 export default function Education({ show, handelClose, buttons: { handelNext, handelBack } }) {
 
@@ -13,7 +13,7 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
         return [width, height, x, y]
     }
 
-    const body_style = { fontSize: '1em', display: 'flex', justifyContent: 'flex-start', padding: '1rem', flexDirection: 'column', gap: '1em' }
+    const body_style = { fontSize: '1em', display: 'flex', justifyContent: 'flex-start', padding: '1rem', flexDirection: 'column', gap: '1em', overflowY: 'auto' }
 
     return (
         <CustomWindow title='Education' calcSize={calcSize} body_style={body_style} show={show} handelClose={handelClose}>
@@ -21,8 +21,38 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
                 border: '2px solid #222',
                 padding: '0.5em 2em',
                 boxShadow: '0.5em 0.5em #000',
-                marginRight: '0.5em'
-            }}>Certs</p>
+                marginRight: '0.5em',
+                fontWeight: 'bold'
+            }}>Education & Degrees</p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8em', width: '100%' }}>
+                {EDUCATION.map((edu, idx) => (
+                    <div key={idx} style={{
+                        border: '2px solid #222',
+                        padding: '0.8em 1em',
+                        boxShadow: '0.4em 0.4em #0002',
+                        background: '#fafafa',
+                        marginRight: '0.5em'
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 'bold' }}>{edu.institution}</span>
+                            <span style={{ fontSize: '0.85em', color: '#666' }}>{edu.date}</span>
+                        </div>
+                        <div style={{ fontSize: '0.95em', marginTop: '0.3em' }}>
+                            {edu.degree} - {edu.field}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            <p style={{
+                border: '2px solid #222',
+                padding: '0.5em 2em',
+                boxShadow: '0.5em 0.5em #000',
+                marginRight: '0.5em',
+                fontWeight: 'bold',
+                marginTop: '0.5em'
+            }}>Certifications & Nanodegrees</p>
 
             <div className="certs">
                 {CERTIFICATES.map(c => (
@@ -43,11 +73,11 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
                 ))}
             </div>
 
-
             <div style={{
                 display: 'flex',
                 justifyContent: 'center',
-                gap: '1em'
+                gap: '1em',
+                marginTop: '1em'
             }}>
                 <button onClick={handelBack} className="page-button">Back (Projects)</button>
                 <button onClick={handelNext} className="page-button">Navigate</button>
