@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <rect x="4" y="4" width="92" height="92" rx="20" fill="#18181b" stroke="#000" stroke-width="4"/>
+  <rect x="8" y="8" width="84" height="84" rx="16" fill="none" stroke="#ffea00" stroke-width="3"/>
+  <text x="50" y="66" font-family="'Courier New', Courier, monospace" font-size="44" font-weight="900" fill="#000" text-anchor="middle" dx="2" dy="2">MW</text>
+  <text x="50" y="66" font-family="'Courier New', Courier, monospace" font-size="44" font-weight="900" fill="#ffffff" text-anchor="middle">MW</text>
+</svg>
