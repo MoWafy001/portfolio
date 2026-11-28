@@ -1,14 +1,15 @@
 import CustomWindow from "../sub/CustomWindow";
+import Highlight from "../sub/Highlight";
 import { LINKS } from "../const";
 
-export default function Links({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus }) {
+export default function Links({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus, highlightQuery }) {
 
     const calcSize = () => {
         const height = window.innerHeight * 0.7;
         const width = Math.max(300, height * 0.85);
 
         const x = window.innerWidth / 2 - width / 2;
-        const y = window.innerHeight / 2 - height / 2;
+        const y = Math.max(20, (window.innerHeight - 50) / 2 - height / 2);
 
         return [width, height, x, y];
     };
@@ -21,7 +22,9 @@ export default function Links({ show, handelClose, buttons: { handelNext, handel
                 <ul>
                     {LINKS.map(link => (
                         <a key={link.href + link.title} target="_blank" rel="noreferrer" href={link.href}>
-                            <li style={{ '--brd': link.brd, '--sdw': link.sdw }} className="page-button">{link.title}</li>
+                            <li style={{ '--brd': link.brd, '--sdw': link.sdw }} className="page-button">
+                                <Highlight text={link.title} query={highlightQuery} />
+                            </li>
                         </a>
                     ))}
                 </ul>

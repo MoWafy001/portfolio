@@ -1,14 +1,15 @@
 import CustomWindow from "../sub/CustomWindow";
+import Highlight from "../sub/Highlight";
 import { EXPERIENCES } from "../const";
 
-export default function Experience({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus }) {
+export default function Experience({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus, highlightQuery }) {
 
     const calcSize = () => {
-        const height = window.innerHeight * 0.85;
+        const height = window.innerHeight * 0.82;
         const width = Math.max(320, height * 1.3);
 
         const x = window.innerWidth / 2 - width / 2;
-        const y = window.innerHeight / 2 - height / 2;
+        const y = Math.max(20, (window.innerHeight - 50) / 2 - height / 2);
 
         return [width, height, x, y];
     };
@@ -43,16 +44,20 @@ export default function Experience({ show, handelClose, buttons: { handelNext, h
                         marginRight: '0.5em'
                     }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', marginBottom: '0.4em' }}>
-                            <span style={{ fontWeight: 'bold', fontSize: '1.1em' }}>{exp.company}</span>
-                            <span style={{ fontSize: '0.85em', color: '#666' }}>{exp.period} | {exp.location}</span>
+                            <span style={{ fontWeight: 'bold', fontSize: '1.1em' }}>
+                                <Highlight text={exp.company} query={highlightQuery} />
+                            </span>
+                            <span style={{ fontSize: '0.85em', color: '#666' }}>
+                                <Highlight text={`${exp.period} | ${exp.location}`} query={highlightQuery} />
+                            </span>
                         </div>
                         <div style={{ fontWeight: 600, color: '#333', marginBottom: '0.5em' }}>
-                            {exp.role}
+                            <Highlight text={exp.role} query={highlightQuery} />
                         </div>
                         <ul style={{ paddingLeft: '1.2em', margin: 0 }}>
                             {exp.points.map((pt, pIdx) => (
                                 <li key={pIdx} style={{ marginBottom: '0.3em', fontSize: '0.9em', lineHeight: '1.4em' }}>
-                                    {pt}
+                                    <Highlight text={pt} query={highlightQuery} />
                                 </li>
                             ))}
                         </ul>

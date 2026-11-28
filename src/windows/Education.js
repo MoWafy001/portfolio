@@ -1,14 +1,15 @@
 import CustomWindow from "../sub/CustomWindow";
+import Highlight from "../sub/Highlight";
 import { EDUCATION, CERTIFICATES } from "../const";
 
-export default function Education({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus }) {
+export default function Education({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus, highlightQuery }) {
 
     const calcSize = () => {
-        const height = window.innerHeight * 0.9;
+        const height = window.innerHeight * 0.85;
         const width = Math.max(320, height * 1.4);
 
         const x = window.innerWidth / 2 - width / 2;
-        const y = window.innerHeight / 2 - height / 2;
+        const y = Math.max(20, (window.innerHeight - 50) / 2 - height / 2);
 
         return [width, height, x, y];
     };
@@ -35,11 +36,15 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
                         marginRight: '0.5em'
                     }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span style={{ fontWeight: 'bold' }}>{edu.institution}</span>
-                            <span style={{ fontSize: '0.85em', color: '#666' }}>{edu.date}</span>
+                            <span style={{ fontWeight: 'bold' }}>
+                                <Highlight text={edu.institution} query={highlightQuery} />
+                            </span>
+                            <span style={{ fontSize: '0.85em', color: '#666' }}>
+                                <Highlight text={edu.date} query={highlightQuery} />
+                            </span>
                         </div>
                         <div style={{ fontSize: '0.95em', marginTop: '0.3em' }}>
-                            {edu.degree} - {edu.field}
+                            <Highlight text={`${edu.degree} - ${edu.field}`} query={highlightQuery} />
                         </div>
                     </div>
                 ))}
@@ -60,13 +65,21 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
                         {c.img ?
                             <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                                 <img src={c.img} alt="img" />
-                                <span className='t'>{c.title}</span>
-                                <span className="tag">{c.tag}</span>
+                                <span className='t'>
+                                    <Highlight text={c.title} query={highlightQuery} />
+                                </span>
+                                <span className="tag">
+                                    <Highlight text={c.tag} query={highlightQuery} />
+                                </span>
                             </div>
                             :
                             <div className="cover">
-                                <span className='t'>{c.title}</span>
-                                <span className="tag">{c.tag}</span>
+                                <span className='t'>
+                                    <Highlight text={c.title} query={highlightQuery} />
+                                </span>
+                                <span className="tag">
+                                    <Highlight text={c.tag} query={highlightQuery} />
+                                </span>
                             </div>
                         }
                     </a>
@@ -80,7 +93,7 @@ export default function Education({ show, handelClose, buttons: { handelNext, ha
                 marginTop: '1em'
             }}>
                 <button onClick={handelBack} className="page-button">Back (Projects)</button>
-                <button onClick={handelNext} className="page-button">Navigate</button>
+                <button onClick={handelNext} className="page-button">Next (Info)</button>
             </div>
         </CustomWindow>
     );

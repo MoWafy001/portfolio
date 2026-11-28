@@ -25,9 +25,9 @@ export default function CustomWindow({
 
     if (isSmallScreen()) {
         width = Math.min(window.innerWidth * 0.92, width);
-        height = Math.min(window.innerHeight * 0.85, height);
+        height = Math.min((window.innerHeight - 55) * 0.9, height);
         x = Math.max(10, window.innerWidth / 2 - width / 2);
-        y = Math.max(10, window.innerHeight / 2 - height / 2);
+        y = Math.max(10, (window.innerHeight - 55) / 2 - height / 2);
     }
 
     return (

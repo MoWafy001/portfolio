@@ -2,12 +2,12 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 
 import Welcome from "./windows/Welcome";
 import Info from './windows/Info';
-import Navigate from './windows/Navigate';
 import Links from './windows/Links';
 import Skills from './windows/Skills';
 import Experience from './windows/Experience';
 import Projects from './windows/Projects';
 import Education from './windows/Education';
+import Taskbar from './sub/Taskbar';
 
 const VALID_WINDOWS = [
   'welcome',
@@ -16,8 +16,7 @@ const VALID_WINDOWS = [
   'skills',
   'experience',
   'projects',
-  'education',
-  'navigate'
+  'education'
 ];
 
 const getWindowFromUrl = () => {
@@ -50,6 +49,7 @@ function App() {
   const initialWin = useMemo(() => getWindowFromUrl() || 'welcome', []);
   const [windows, setWindows] = useState({ [initialWin]: true });
   const [stack, setStack] = useState([initialWin]);
+  const [highlightQuery, setHighlightQuery] = useState('');
 
   // Bring a window to the top of the z-index stack
   const bringToFront = useCallback((winName) => {
@@ -93,6 +93,29 @@ function App() {
     };
   }, []);
 
+  // Toggle window from taskbar
+  const handleToggleWindow = useCallback((winName) => {
+    const isOpen = !!windows[winName];
+    const isTop = stack[stack.length - 1] === winName;
+
+    if (isOpen && isTop) {
+      // If currently top active, minimize/close it
+      updateWindows({ [winName]: false })();
+    } else if (isOpen) {
+      // If open but in background, bring to front
+      bringToFront(winName);
+    } else {
+      // If closed, open it and bring to front
+      updateWindows({ [winName]: true }, winName)();
+    }
+  }, [windows, stack, updateWindows, bringToFront]);
+
+  // Handle clicking a search result in the taskbar
+  const handleSelectSearchResult = useCallback((winName, query) => {
+    setHighlightQuery(query);
+    updateWindows({ [winName]: true }, winName)();
+  }, [updateWindows]);
+
   // Compute the current active (top-most) window
   const activeWindow = stack[stack.length - 1] || 'welcome';
 
@@ -135,7 +158,7 @@ function App() {
   };
 
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div style={{ overflowX: 'auto', paddingBottom: '52px' }}>
 
       <Welcome
         show={windows.welcome}
@@ -152,25 +175,9 @@ function App() {
         handelClose={updateWindows({ info: false })}
         zIndex={getZIndex('info')}
         onFocus={() => bringToFront('info')}
+        highlightQuery={highlightQuery}
         buttons={{
           handelNext: updateWindows({ info: false, links: true }, 'links'),
-          handelNavigate: updateWindows({ info: false, navigate: true }, 'navigate')
-        }}
-      />
-
-      <Navigate
-        show={windows.navigate}
-        handelClose={updateWindows({ navigate: false })}
-        zIndex={getZIndex('navigate')}
-        onFocus={() => bringToFront('navigate')}
-        buttons={{
-          handelNext: updateWindows({ navigate: false }),
-          info: updateWindows({ info: true }, 'info'),
-          links: updateWindows({ links: true }, 'links'),
-          skills: updateWindows({ skills: true }, 'skills'),
-          experience: updateWindows({ experience: true }, 'experience'),
-          projects: updateWindows({ projects: true }, 'projects'),
-          education: updateWindows({ education: true }, 'education'),
         }}
       />
 
@@ -179,6 +186,7 @@ function App() {
         handelClose={updateWindows({ links: false })}
         zIndex={getZIndex('links')}
         onFocus={() => bringToFront('links')}
+        highlightQuery={highlightQuery}
         buttons={{
           handelNext: updateWindows({ links: false, skills: true }, 'skills'),
           handelBack: updateWindows({ links: false, info: true }, 'info')
@@ -190,6 +198,7 @@ function App() {
         handelClose={updateWindows({ skills: false })}
         zIndex={getZIndex('skills')}
         onFocus={() => bringToFront('skills')}
+        highlightQuery={highlightQuery}
         buttons={{
           handelNext: updateWindows({ skills: false, experience: true }, 'experience'),
           handelBack: updateWindows({ skills: false, links: true }, 'links')
@@ -201,6 +210,7 @@ function App() {
         handelClose={updateWindows({ experience: false })}
         zIndex={getZIndex('experience')}
         onFocus={() => bringToFront('experience')}
+        highlightQuery={highlightQuery}
         buttons={{
           handelNext: updateWindows({ experience: false, projects: true }, 'projects'),
           handelBack: updateWindows({ experience: false, skills: true }, 'skills')
@@ -212,6 +222,7 @@ function App() {
         handelClose={updateWindows({ projects: false })}
         zIndex={getZIndex('projects')}
         onFocus={() => bringToFront('projects')}
+        highlightQuery={highlightQuery}
         buttons={{
           handelNext: updateWindows({ projects: false, education: true }, 'education'),
           handelBack: updateWindows({ projects: false, experience: true }, 'experience')
@@ -223,10 +234,19 @@ function App() {
         handelClose={updateWindows({ education: false })}
         zIndex={getZIndex('education')}
         onFocus={() => bringToFront('education')}
+        highlightQuery={highlightQuery}
         buttons={{
-          handelNext: updateWindows({ education: false, navigate: true }, 'navigate'),
+          handelNext: updateWindows({ education: false, info: true }, 'info'),
           handelBack: updateWindows({ education: false, projects: true }, 'projects')
         }}
+      />
+
+      {/* Retro OS Taskbar with Window Icons & Search */}
+      <Taskbar
+        windows={windows}
+        activeWindow={activeWindow}
+        onToggleWindow={handleToggleWindow}
+        onSelectSearchResult={handleSelectSearchResult}
       />
 
     </div>

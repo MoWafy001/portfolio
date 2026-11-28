@@ -98,7 +98,7 @@ export default function Win({
         let newTop = dragRef.current.startTop + deltaY;
 
         const maxLeft = Math.max(0, window.innerWidth - 60);
-        const maxTop = Math.max(0, window.innerHeight - 40);
+        const maxTop = Math.max(0, window.innerHeight - 80);
 
         newLeft = Math.min(Math.max(-size.w + 60, newLeft), maxLeft);
         newTop = Math.min(Math.max(0, newTop), maxTop);
@@ -149,7 +149,7 @@ export default function Win({
         const minW = Math.min(220, window.innerWidth * 0.9);
         const minH = 140;
         const maxW = window.innerWidth;
-        const maxH = window.innerHeight;
+        const maxH = window.innerHeight - 50;
 
         let newW = startW;
         let newH = startH;

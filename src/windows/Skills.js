@@ -1,14 +1,15 @@
 import CustomWindow from "../sub/CustomWindow";
+import Highlight from "../sub/Highlight";
 import { SKILLS } from "../const";
 
-export default function Skills({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus }) {
+export default function Skills({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus, highlightQuery }) {
 
     const calcSize = () => {
         const height = window.innerHeight * 0.7;
         const width = Math.max(320, height * 1.5);
 
         const x = window.innerWidth / 2 - width / 2;
-        const y = window.innerHeight / 2 - height / 2;
+        const y = Math.max(20, (window.innerHeight - 50) / 2 - height / 2);
 
         return [width, height, x, y];
     };
@@ -26,7 +27,9 @@ export default function Skills({ show, handelClose, buttons: { handelNext, hande
 
             <div className="skills">
                 {SKILLS.map(skill => (
-                    <span key={skill} className="cell">{skill}</span>
+                    <span key={skill} className="cell">
+                        <Highlight text={skill} query={highlightQuery} />
+                    </span>
                 ))}
             </div>
 
