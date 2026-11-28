@@ -4,7 +4,7 @@ export const INFO = {
 }
 
 export const LINKS = [
-    { title: 'Resume (PDF)', href: process.env.PUBLIC_URL ? `${process.env.PUBLIC_URL}/resume.pdf` : 'resume.pdf', brd: '#2e7d32', sdw: '#2e7d3222' },
+    { title: 'Resume (PDF)', href: 'https://drive.google.com/file/d/1IqvGhuTYpZm7vPnNZRrB2llBPSJZhS0w/view?usp=sharing', brd: '#2e7d32', sdw: '#2e7d3222' },
     { title: 'LinkedIn', href: 'https://linkedin.com/in/mohamedwafy', brd: '#1e90ff', sdw: '#1e90ff22' },
     { title: 'Github', href: 'https://github.com/MoWafy001', brd: '#333', sdw: '#3332' },
     { title: 'wafy123445@gmail.com', href: 'mailto:wafy123445@gmail.com', brd: '#C71610', sdw: '#C7161022' },

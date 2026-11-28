@@ -672,6 +672,17 @@ body {
     background: #ffea00;
 }
 
+.taskbar-btn-resume {
+    text-decoration: none;
+    color: inherit;
+    border-color: rgba(46, 125, 50, 0.4);
+}
+
+.taskbar-btn-resume:hover {
+    background: #ff3;
+    color: #000;
+}
+
 .taskbar-tray {
     display: flex;
     align-items: center;

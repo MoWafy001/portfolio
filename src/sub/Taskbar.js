@@ -22,6 +22,7 @@ export default function Taskbar({
     const [timeStr, setTimeStr] = useState('');
 
     const searchRef = useRef(null);
+    const resumeUrl = 'https://drive.google.com/file/d/1IqvGhuTYpZm7vPnNZRrB2llBPSJZhS0w/view?usp=sharing';
 
     // Live clock
     useEffect(() => {
@@ -165,6 +166,18 @@ export default function Taskbar({
                         </button>
                     );
                 })}
+
+                {/* Direct Resume Icon Button */}
+                <a
+                    href={resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="page-button taskbar-btn taskbar-btn-resume"
+                    title="Open Resume (PDF)"
+                >
+                    <span className="taskbar-btn-icon">📄</span>
+                    <span className="taskbar-btn-label">Resume</span>
+                </a>
             </div>
 
             {/* Retro Clock & Tray */}
