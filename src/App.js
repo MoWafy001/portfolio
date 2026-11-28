@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 import Welcome from "./windows/Welcome";
 import Info from './windows/Info';
@@ -47,54 +47,77 @@ const getWindowFromUrl = () => {
 };
 
 function App() {
-  const initialWin = getWindowFromUrl() || 'welcome';
+  const initialWin = useMemo(() => getWindowFromUrl() || 'welcome', []);
   const [windows, setWindows] = useState({ [initialWin]: true });
-  const [activeWindow, setActiveWindow] = useState(initialWin);
+  const [stack, setStack] = useState([initialWin]);
 
-  const updateWindows = useCallback((newWindows, targetActive) => (
-    () => {
-      setWindows(o => {
-        const nw = { ...o, ...newWindows };
-        if (!Object.values(nw).includes(true)) {
-          nw.welcome = true;
+  // Bring a window to the top of the z-index stack
+  const bringToFront = useCallback((winName) => {
+    setStack((prev) => {
+      const nextStack = prev.filter((w) => w !== winName);
+      nextStack.push(winName);
+      return nextStack;
+    });
+  }, []);
+
+  const updateWindows = useCallback((newWindows, targetActive) => {
+    return () => {
+      setWindows((prev) => {
+        const next = { ...prev, ...newWindows };
+        if (!Object.values(next).includes(true)) {
+          next.welcome = true;
         }
-        return nw;
+        return next;
       });
 
-      if (targetActive) {
-        setActiveWindow(targetActive);
-      } else {
-        const opened = Object.keys(newWindows).find(k => newWindows[k]);
-        if (opened) setActiveWindow(opened);
-      }
-    }
-  ), []);
+      setStack((prevStack) => {
+        let updatedStack = prevStack.filter((w) => newWindows[w] !== false);
+
+        Object.keys(newWindows).forEach((w) => {
+          if (newWindows[w] === true && !updatedStack.includes(w)) {
+            updatedStack.push(w);
+          }
+        });
+
+        if (targetActive) {
+          updatedStack = updatedStack.filter((w) => w !== targetActive);
+          updatedStack.push(targetActive);
+        }
+
+        if (updatedStack.length === 0) {
+          updatedStack = ['welcome'];
+        }
+
+        return updatedStack;
+      });
+    };
+  }, []);
+
+  // Compute the current active (top-most) window
+  const activeWindow = stack[stack.length - 1] || 'welcome';
 
   // Sync active window with URL & title
   useEffect(() => {
-    const openWindows = Object.keys(windows).filter(k => windows[k]);
-    const current = openWindows.includes(activeWindow) ? activeWindow : (openWindows[0] || 'welcome');
-
-    const formattedTitle = current === 'welcome'
+    const formattedTitle = activeWindow === 'welcome'
       ? 'Mohamed Wafy | Backend Software Engineer'
-      : `Mohamed Wafy | ${current.charAt(0).toUpperCase() + current.slice(1)}`;
+      : `Mohamed Wafy | ${activeWindow.charAt(0).toUpperCase() + activeWindow.slice(1)}`;
 
     document.title = formattedTitle;
 
-    const targetHash = current === 'welcome' ? '' : `#${current}`;
+    const targetHash = activeWindow === 'welcome' ? '' : `#${activeWindow}`;
     const currentHash = window.location.hash;
 
-    if (currentHash !== targetHash && !(current === 'welcome' && !currentHash)) {
+    if (currentHash !== targetHash && !(activeWindow === 'welcome' && !currentHash)) {
       window.history.replaceState(null, '', targetHash || window.location.pathname);
     }
-  }, [windows, activeWindow]);
+  }, [activeWindow]);
 
   // Listen to browser URL changes (back/forward / manual hash change)
   useEffect(() => {
     const handleUrlChange = () => {
       const win = getWindowFromUrl() || 'welcome';
-      setWindows({ [win]: true });
-      setActiveWindow(win);
+      setWindows((prev) => ({ ...prev, [win]: true }));
+      bringToFront(win);
     };
 
     window.addEventListener('hashchange', handleUrlChange);
@@ -104,26 +127,42 @@ function App() {
       window.removeEventListener('hashchange', handleUrlChange);
       window.removeEventListener('popstate', handleUrlChange);
     };
-  }, []);
+  }, [bringToFront]);
+
+  const getZIndex = (name) => {
+    const idx = stack.indexOf(name);
+    return idx === -1 ? 1 : 10 + idx;
+  };
 
   return (
     <div style={{ overflowX: 'auto' }}>
 
-      <Welcome show={windows.welcome}
+      <Welcome
+        show={windows.welcome}
         handelClose={updateWindows({ welcome: false })}
+        zIndex={getZIndex('welcome')}
+        onFocus={() => bringToFront('welcome')}
         buttons={{
           handelNext: updateWindows({ welcome: false, info: true }, 'info')
-        }} />
+        }}
+      />
 
-      <Info show={windows.info}
+      <Info
+        show={windows.info}
         handelClose={updateWindows({ info: false })}
+        zIndex={getZIndex('info')}
+        onFocus={() => bringToFront('info')}
         buttons={{
           handelNext: updateWindows({ info: false, links: true }, 'links'),
           handelNavigate: updateWindows({ info: false, navigate: true }, 'navigate')
-        }} />
+        }}
+      />
 
-      <Navigate show={windows.navigate}
+      <Navigate
+        show={windows.navigate}
         handelClose={updateWindows({ navigate: false })}
+        zIndex={getZIndex('navigate')}
+        onFocus={() => bringToFront('navigate')}
         buttons={{
           handelNext: updateWindows({ navigate: false }),
           info: updateWindows({ info: true }, 'info'),
@@ -132,42 +171,63 @@ function App() {
           experience: updateWindows({ experience: true }, 'experience'),
           projects: updateWindows({ projects: true }, 'projects'),
           education: updateWindows({ education: true }, 'education'),
-        }} />
+        }}
+      />
 
-      <Links show={windows.links}
+      <Links
+        show={windows.links}
         handelClose={updateWindows({ links: false })}
+        zIndex={getZIndex('links')}
+        onFocus={() => bringToFront('links')}
         buttons={{
           handelNext: updateWindows({ links: false, skills: true }, 'skills'),
           handelBack: updateWindows({ links: false, info: true }, 'info')
-        }} />
+        }}
+      />
 
-      <Skills show={windows.skills}
+      <Skills
+        show={windows.skills}
         handelClose={updateWindows({ skills: false })}
+        zIndex={getZIndex('skills')}
+        onFocus={() => bringToFront('skills')}
         buttons={{
           handelNext: updateWindows({ skills: false, experience: true }, 'experience'),
           handelBack: updateWindows({ skills: false, links: true }, 'links')
-        }} />
+        }}
+      />
 
-      <Experience show={windows.experience}
+      <Experience
+        show={windows.experience}
         handelClose={updateWindows({ experience: false })}
+        zIndex={getZIndex('experience')}
+        onFocus={() => bringToFront('experience')}
         buttons={{
           handelNext: updateWindows({ experience: false, projects: true }, 'projects'),
           handelBack: updateWindows({ experience: false, skills: true }, 'skills')
-        }} />
+        }}
+      />
 
-      <Projects show={windows.projects}
+      <Projects
+        show={windows.projects}
         handelClose={updateWindows({ projects: false })}
+        zIndex={getZIndex('projects')}
+        onFocus={() => bringToFront('projects')}
         buttons={{
           handelNext: updateWindows({ projects: false, education: true }, 'education'),
           handelBack: updateWindows({ projects: false, experience: true }, 'experience')
-        }} />
+        }}
+      />
 
-      <Education show={windows.education}
+      <Education
+        show={windows.education}
         handelClose={updateWindows({ education: false })}
+        zIndex={getZIndex('education')}
+        onFocus={() => bringToFront('education')}
         buttons={{
           handelNext: updateWindows({ education: false, navigate: true }, 'navigate'),
           handelBack: updateWindows({ education: false, projects: true }, 'projects')
-        }} />
+        }}
+      />
 
     </div>
   );

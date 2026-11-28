@@ -1,170 +1,279 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { animated } from 'react-spring';
 
-export default function Win({ children, x, y, width, height, title, lock, resizeable, body_style, animation_styles, handelClose }) {
-    if (lock === undefined) lock = false
-
-    if (!handelClose) handelClose = () => { }
-
+export default function Win({
+    children,
+    x,
+    y,
+    width,
+    height,
+    title,
+    lock = false,
+    resizeable = true,
+    body_style,
+    animation_styles,
+    handelClose,
+    zIndex = 10,
+    onFocus,
+}) {
     const page_height = window.innerHeight;
     const page_width = window.innerWidth;
 
     const [size, setSize] = useState({
-        w: width || 300,
-        h: height || 200
-    })
-    const [mousePressed, setMousePressed] = useState(false)
+        w: width || 320,
+        h: height || 240,
+    });
+
     const [pos, setPos] = useState({
-        top: y || (page_width - size.w) / 2,
-        left: x || (page_height - size.h) / 2,
-    })
-    const [cursor, setCursor] = useState('default')
-    const [win_title] = useState(title || 'title')
+        top: y !== undefined ? y : Math.max(10, (page_height - (height || 240)) / 2),
+        left: x !== undefined ? x : Math.max(10, (page_width - (width || 320)) / 2),
+    });
 
+    const [win_title] = useState(title || 'title');
 
-    const handel_move = e => {
-        if (mousePressed)
-            window.move_window = move_window
-        else {
-            window.move_window = null
-            window.Xoff = window.mouseX - pos.left;
-            window.Yoff = window.mouseY - pos.top;
+    // Drag tracking ref
+    const dragRef = useRef({
+        isDragging: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startLeft: 0,
+        startTop: 0,
+    });
+
+    // Resize tracking ref
+    const resizeRef = useRef({
+        isResizing: false,
+        pointerId: null,
+        direction: '',
+        startX: 0,
+        startY: 0,
+        startW: 0,
+        startH: 0,
+        startLeft: 0,
+        startTop: 0,
+    });
+
+    // Update dimensions if initial width/height change
+    useEffect(() => {
+        if (width && height) {
+            setSize({ w: width, h: height });
         }
-    }
+    }, [width, height]);
 
-    const move_window = () => {
-        if(!window.mousePressed) {
-            window.move_window = null;
-            return;
+    // Update position if initial x/y change
+    useEffect(() => {
+        if (x !== undefined && y !== undefined) {
+            setPos({ left: x, top: y });
         }
-        if (lock) return
-        if (cursor !== 'default') return
-        const { mouseX, mouseY } = window;
+    }, [x, y]);
 
-        let new_left = mouseX - window.Xoff
-        let new_top = mouseY - window.Yoff
+    // Handle header dragging (mouse + touch)
+    const handleHeaderPointerDown = (e) => {
+        if (e.target.closest('.win-ops')) return;
+        if (onFocus) onFocus();
+        if (lock) return;
 
-        if (new_left < 0) new_left = 0
-        if (new_top < 0) new_top = 0
+        try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+        } catch (_) {}
 
-        if (new_left + size.w > window.innerWidth)
-            new_left = window.innerWidth - size.w
-        if (new_top + size.h > window.innerHeight)
-            new_top = window.innerHeight - size.h
+        dragRef.current = {
+            isDragging: true,
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            startLeft: pos.left,
+            startTop: pos.top,
+        };
+    };
 
-        setPos({
-            left: (new_left),
-            top: (new_top),
-        })
-    }
+    const handleHeaderPointerMove = (e) => {
+        if (!dragRef.current.isDragging || dragRef.current.pointerId !== e.pointerId) return;
 
-    const handel_window_mouse_move = e => {
-        if (!resizeable) return
-        if (mousePressed) return
+        const deltaX = e.clientX - dragRef.current.startX;
+        const deltaY = e.clientY - dragRef.current.startY;
 
-        const { clientX, clientY } = e;
+        let newLeft = dragRef.current.startLeft + deltaX;
+        let newTop = dragRef.current.startTop + deltaY;
 
-        const left_start = pos.left;
-        const top_start = pos.top;
-        const left_end = pos.left + size.w;
-        const top_end = pos.top + size.h;
+        const maxLeft = Math.max(0, window.innerWidth - 60);
+        const maxTop = Math.max(0, window.innerHeight - 40);
 
+        newLeft = Math.min(Math.max(-size.w + 60, newLeft), maxLeft);
+        newTop = Math.min(Math.max(0, newTop), maxTop);
 
-        if (Math.abs(clientX - left_end) < 10 && !window.resize_window) { // border right
-            setCursor('col-resize')
+        setPos({ left: newLeft, top: newTop });
+    };
 
-            window.resize_window = () => {
-                if (window.mousePressed &&
-                    window.mouseY <= top_end &&
-                    window.mouseY >= top_start
-                ) {
-                    if ((window.mouseX - left_start) >= 150)
-                        setSize(oldSize => ({
-                            w: window.mouseX - left_start,
-                            h: oldSize.h
-                        }))
-                } else {
-                    window.resize_window = null
-                }
+    const handleHeaderPointerUp = (e) => {
+        if (dragRef.current.pointerId === e.pointerId) {
+            try {
+                e.currentTarget.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+            dragRef.current.isDragging = false;
+            dragRef.current.pointerId = null;
+        }
+    };
+
+    // Handle resizing (mouse + touch)
+    const handleResizePointerDown = (direction) => (e) => {
+        e.stopPropagation();
+        if (onFocus) onFocus();
+        if (!resizeable || lock) return;
+
+        try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+        } catch (_) {}
+
+        resizeRef.current = {
+            isResizing: true,
+            pointerId: e.pointerId,
+            direction,
+            startX: e.clientX,
+            startY: e.clientY,
+            startW: size.w,
+            startH: size.h,
+            startLeft: pos.left,
+            startTop: pos.top,
+        };
+    };
+
+    const handleResizePointerMove = (e) => {
+        if (!resizeRef.current.isResizing || resizeRef.current.pointerId !== e.pointerId) return;
+
+        const { direction, startX, startY, startW, startH, startLeft } = resizeRef.current;
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+
+        const minW = Math.min(220, window.innerWidth * 0.9);
+        const minH = 140;
+        const maxW = window.innerWidth;
+        const maxH = window.innerHeight;
+
+        let newW = startW;
+        let newH = startH;
+        let newLeft = pos.left;
+
+        if (direction.includes('r')) {
+            newW = Math.min(Math.max(minW, startW + deltaX), maxW - startLeft);
+        }
+        if (direction.includes('b')) {
+            newH = Math.min(Math.max(minH, startH + deltaY), maxH - pos.top);
+        }
+        if (direction.includes('l')) {
+            const potentialW = startW - deltaX;
+            if (potentialW >= minW && (startLeft + deltaX) >= 0) {
+                newW = potentialW;
+                newLeft = startLeft + deltaX;
             }
-
         }
 
-        else if (Math.abs(clientX - left_start) < 10 && !window.resize_window) { // border left
-            setCursor('col-resize')
-            window.resize_window = () => {
-                if (window.mousePressed &&
-                    window.mouseY <= top_end &&
-                    window.mouseY >= top_start
-                ) {
-                    const ww = size.w;
-                    if ((left_end - window.mouseX) >= 150) {
-                        setSize(oldSize => ({
-                            w: left_end - window.mouseX,
-                            h: oldSize.h
-                        }))
-                        setPos(oldPos => ({
-                            top: oldPos.top,
-                            left: (pos.left + (ww - left_end + window.mouseX))
-                        }))
-                    }
-                } else {
-                    window.resize_window = null
-                }
-            }
+        setSize({ w: newW, h: newH });
+        if (newLeft !== pos.left) {
+            setPos((p) => ({ ...p, left: newLeft }));
         }
+    };
 
-        else if (Math.abs(clientY - top_end) < 5 && !window.resize_window) { // border bottom
-            setCursor('row-resize')
-            window.resize_window = () => {
-                if ((window.mouseY - top_start) >= 150)
-                    if (window.mousePressed) {
-                        setSize(oldSize => ({
-                            w: oldSize.w,
-                            h: window.mouseY - top_start,
-                        }))
-                    } else {
-                        window.resize_window = null
-                    }
-            }
+    const handleResizePointerUp = (e) => {
+        if (resizeRef.current.pointerId === e.pointerId) {
+            try {
+                e.currentTarget.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+            resizeRef.current.isResizing = false;
+            resizeRef.current.pointerId = null;
         }
+    };
 
-        else {
-            if (cursor !== 'default') {
-                setCursor('default')
-            }
-        }
-    }
+    const handleContainerPointerDown = () => {
+        if (onFocus) onFocus();
+    };
 
     return (
         <animated.div
-            onMouseMove={handel_window_mouse_move}
-            className={`window ${mousePressed && !lock ? "" : "animate-window"}`} style={{
+            onPointerDown={handleContainerPointerDown}
+            className="window animate-window"
+            style={{
                 ...animation_styles,
-                top: animation_styles.top.to(v => (animation_styles.top.isAnimating ? v : pos.top)),
+                top: animation_styles?.top?.to
+                    ? animation_styles.top.to((v) => (animation_styles.top.isAnimating ? v : pos.top))
+                    : pos.top,
                 left: pos.left,
                 width: size.w,
-                height: animation_styles.height.to(v => (animation_styles.height.isAnimating ? v : size.h)),
-                fontSize: `min( 1rem ,${size.w / 20}px)`,
+                height: animation_styles?.height?.to
+                    ? animation_styles.height.to((v) => (animation_styles.height.isAnimating ? v : size.h))
+                    : size.h,
+                fontSize: `min(1rem, ${size.w / 20}px)`,
                 overflowY: 'hidden',
-                cursor,
-            }}>
+                zIndex: zIndex,
+            }}
+        >
             <div
                 draggable={false}
-                onMouseDown={() => setMousePressed(true)}
-                onMouseUp={() => setMousePressed(false)}
-                onMouseMove={handel_move}
-                className="win-head">
+                onPointerDown={handleHeaderPointerDown}
+                onPointerMove={handleHeaderPointerMove}
+                onPointerUp={handleHeaderPointerUp}
+                onPointerCancel={handleHeaderPointerUp}
+                className="win-head noselect"
+            >
                 <div className="win-ops">
-                    <div onClick={handelClose} className='win-close'></div>
+                    <div
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (handelClose) handelClose();
+                        }}
+                        className="win-close"
+                        title="Close window"
+                    />
                 </div>
                 <div className="win-title">
                     <span>{win_title}</span>
                 </div>
             </div>
+
             <div className="win-body" style={{ overflowY: 'auto', ...body_style }}>
                 {children}
             </div>
+
+            {resizeable && !lock && (
+                <>
+                    <div
+                        className="win-resize-handle win-resize-r"
+                        onPointerDown={handleResizePointerDown('r')}
+                        onPointerMove={handleResizePointerMove}
+                        onPointerUp={handleResizePointerUp}
+                        onPointerCancel={handleResizePointerUp}
+                    />
+                    <div
+                        className="win-resize-handle win-resize-b"
+                        onPointerDown={handleResizePointerDown('b')}
+                        onPointerMove={handleResizePointerMove}
+                        onPointerUp={handleResizePointerUp}
+                        onPointerCancel={handleResizePointerUp}
+                    />
+                    <div
+                        className="win-resize-handle win-resize-l"
+                        onPointerDown={handleResizePointerDown('l')}
+                        onPointerMove={handleResizePointerMove}
+                        onPointerUp={handleResizePointerUp}
+                        onPointerCancel={handleResizePointerUp}
+                    />
+                    <div
+                        className="win-resize-handle win-resize-br"
+                        onPointerDown={handleResizePointerDown('rb')}
+                        onPointerMove={handleResizePointerMove}
+                        onPointerUp={handleResizePointerUp}
+                        onPointerCancel={handleResizePointerUp}
+                    />
+                    <div
+                        className="win-resize-handle win-resize-bl"
+                        onPointerDown={handleResizePointerDown('lb')}
+                        onPointerMove={handleResizePointerMove}
+                        onPointerUp={handleResizePointerUp}
+                        onPointerCancel={handleResizePointerUp}
+                    />
+                </>
+            )}
         </animated.div>
-    )
+    );
 }

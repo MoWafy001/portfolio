@@ -1,11 +1,11 @@
 import CustomWindow from "../sub/CustomWindow";
 import { EXPERIENCES } from "../const";
 
-export default function Experience({ show, handelClose, buttons: { handelNext, handelBack } }) {
+export default function Experience({ show, handelClose, buttons: { handelNext, handelBack }, zIndex, onFocus }) {
 
     const calcSize = () => {
         const height = window.innerHeight * 0.85;
-        const width = height * 1.3;
+        const width = Math.max(320, height * 1.3);
 
         const x = window.innerWidth / 2 - width / 2;
         const y = window.innerHeight / 2 - height / 2;
@@ -24,7 +24,7 @@ export default function Experience({ show, handelClose, buttons: { handelNext, h
     };
 
     return (
-        <CustomWindow title='Experience' calcSize={calcSize} body_style={body_style} show={show} handelClose={handelClose}>
+        <CustomWindow title='Experience' calcSize={calcSize} body_style={body_style} show={show} handelClose={handelClose} zIndex={zIndex} onFocus={onFocus}>
             <p style={{
                 border: '2px solid #222',
                 padding: '0.5em 2em',
